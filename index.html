@@ -318,7 +318,7 @@ try {
  if(!Array.isArray(defs.catalog)||!defs.catalog.length)throw Error('Нет записей');
  window.catalog=defs.catalog;window.featured=defs.featured||[];window.icons=defs.icons||{};window.guidePaths=defs.guidePaths||{};
  document.querySelector('#metric-v').textContent=catalog.filter(x=>x.v).length.toLocaleString('ru-RU');document.querySelector('#metric-a').textContent=catalog.filter(x=>x.k==='apps').length.toLocaleString('ru-RU');
- const script=document.createElement('script'); script.src='gallery.js?v=4';script.onerror=()=>{document.querySelector('#grid').textContent='Не удалось загрузить интерфейс. Обновите страницу.'};document.body.appendChild(script);
+ const script=document.createElement('script'); script.src='gallery.js?v=5';script.onerror=()=>{document.querySelector('#grid').textContent='Не удалось загрузить интерфейс. Обновите страницу.'};document.body.appendChild(script);
  } catch(e){document.querySelector('#grid').innerHTML='<div class="loading">Не удалось загрузить каталог. <button id="retry">Повторить</button> · <a href="https://github.com/21ar/open-ui">Перейти к оригиналу</a></div>';document.querySelector('#retry').onclick=loadCatalog;}
 }
 loadCatalog();</script></body></html>
