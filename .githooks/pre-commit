@@ -1,9 +1,0 @@
-#!/bin/sh
-set -eu
-if git diff --cached --quiet -- library/index tools/build.py; then exit 0; fi
-if ! git diff --quiet -- library/index tools/build.py README.md APPS.md browse guides design/catalog.js; then
-    echo 'Stage or set aside uncommitted index and generated file edits before rebuilding.' >&2
-    exit 1
-fi
-python3 tools/build.py
-git add README.md APPS.md browse guides design/catalog.js

@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
-<defs>
-<linearGradient id="sky" x2="1" y2=".6"><stop stop-color="#f4f8ff"/><stop offset=".65" stop-color="#e1eeff"/><stop offset="1" stop-color="#c4d9ff"/></linearGradient>
-<linearGradient id="blue" x2=".5" y2="1"><stop stop-color="#58ceff"/><stop offset=".55" stop-color="#207aff"/><stop offset="1" stop-color="#3838dc"/></linearGradient>
-<linearGradient id="glass" x2="1" y2="1"><stop stop-color="white" stop-opacity=".87"/><stop offset="1" stop-color="#b0d9ff" stop-opacity=".25"/></linearGradient>
-<clipPath id="clip"><rect width="1200" height="300" rx="30"/></clipPath></defs>
-<g clip-path="url(#clip)"><rect width="1200" height="300" fill="url(#sky)"/>
-<g transform="translate(944 150) rotate(-25)" stroke="#ffffff" stroke-width="2"><rect x="-105" y="-128" width="256" height="256" rx="62" fill="url(#blue)"/><rect x="-172" y="-106" width="212" height="212" rx="51" fill="url(#glass)"/><rect x="-217" y="-83" width="166" height="166" rx="42" fill="url(#glass)"/></g>
-<g font-family="-apple-system,Inter,Arial,sans-serif" fill="#131826"><text x="60" y="155" font-size="93" letter-spacing="-5" font-weight="bold">Open UI</text><text x="65" y="218" font-size="32" fill="#455771">500+ apps</text></g></g></svg>
