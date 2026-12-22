@@ -1,12 +1,12 @@
 const $=s=>document.querySelector(s), grid=$('#grid'), input=$('input'), category=$('#category'), tag=$('#tag'), order=$('#order'), modal=$('dialog')
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const url=p=>'library/'+p.split('/').map(encodeURIComponent).join('/')
-const sections={shots:'Shots',apps:'Apps',appsites:'App Sites',motion:'Motion',snippets:'Snippets',storyboards:'Storyboards'}
+const url=p=>(new URLSearchParams(location.search).has('remote')?'https://raw.githubusercontent.com/21ar/open-ui/main/library/':'library/')+p.split('/').map(encodeURIComponent).join('/')
+const sections={shots:'Взаимодействия',apps:'Приложения',appsites:'Сайты приложений',motion:'Моушн-дизайн',snippets:'Примеры кода',storyboards:'Раскадровки'}
 const themeButton=$('#theme')
 function setTheme(dark){
  document.documentElement.dataset.theme=dark?'dark':'light'
  themeButton.setAttribute('aria-pressed',String(dark))
- themeButton.title=dark?'Use light mode':'Use dark mode'
+ themeButton.title=dark?'Светлая тема':'Тёмная тема';themeButton.setAttribute('aria-label',themeButton.title)
 }
 let dark=false
 try{dark=localStorage.getItem('open-ui-theme')==='dark'}catch{}
@@ -49,10 +49,11 @@ document.addEventListener('load',event=>{
 let section='shots',app='',limit=36,results=[],favorites=new Set()
 try{favorites=new Set(JSON.parse(localStorage.openUI||'[]'))}catch{}
 const id=r=>r.k+'-'+r.id
-const options=(el,arr)=>el.innerHTML=arr.map(x=>'<option>'+esc(x)+'</option>').join('')
+const optionLabels={'All categories':'Все категории','All tags':'Все взаимодействия','A – Z':'А – Я','Most entries':'Больше примеров','Newest':'Сначала новые','Oldest':'Сначала старые','Shortest':'Сначала короткие','Longest':'Сначала длинные'}
+const options=(el,arr)=>el.innerHTML=arr.map(x=>'<option value="'+esc(x)+'">'+esc(optionLabels[x]||ruLabel(x))+'</option>').join('')
 function browse(k,n=''){
  section=k;app=n;limit=36;input.value=''
- $('h1').textContent=sections[k]|| (k==='saved'?'Favorites':n)
+ $('h1').textContent=sections[k]|| (k==='saved'?'Избранное':n)
  $('nav').innerHTML=Object.entries(sections).map(([key,v])=>'<button data-section="'+key+'" class="'+(key===k?'active':'')+'">'+v+'</button>').join('')
  $('#saved').className=k==='saved'?'on':''
  const list=catalog.filter(r=>matches(r))
@@ -73,14 +74,14 @@ function matches(r){
 function render(){
  const q=input.value.toLowerCase().trim()
  const compare={'A – Z':(a,b)=>a.n.localeCompare(b.n)||a.t.localeCompare(b.t),Newest:(a,b)=>b.date-a.date,Oldest:(a,b)=>a.date-b.date,Shortest:(a,b)=>(a.s??Infinity)-(b.s??Infinity),Longest:(a,b)=>(b.s||0)-(a.s||0),'Most entries':(a,b)=>b.total-a.total}
- results=catalog.filter(r=>matches(r)&&(!app||app===r.n)&&(!category.selectedIndex||category.value===r.c)&&(!tag.selectedIndex||r.tags.includes(tag.value))&&[r.n,r.t,r.id,r.c,r.tags,r.d,r.psy,r.impact].join(' ').toLowerCase().includes(q)).sort(compare[order.value])
- $('#count').textContent=results.length.toLocaleString()+' '+(results.length===1?'item':'items')+(app&&section!=='app'?' · '+app:'')
+ results=catalog.filter(r=>matches(r)&&(!app||app===r.n)&&(!category.selectedIndex||category.value===r.c)&&(!tag.selectedIndex||r.tags.includes(tag.value))&&[r.n,r.t,r.id,r.c,r.tags,r.d,r.psy,r.impact,ruLabel(r.c),ruTags(r),ruTitle(r)].join(' ').toLowerCase().includes(q)).sort(compare[order.value])
+ $('#count').textContent='Найдено: '+results.length.toLocaleString('ru-RU')+(app&&section!=='app'?' · '+app:'')
  for(const b of document.querySelectorAll('#logos button'))b.classList.toggle('chosen',b.dataset.app===app)
  grid.innerHTML=results.slice(0,limit).map((r,i)=>{
- const fav=favorites.has(id(r)),title=r.v?r.t:r.n
+ const fav=favorites.has(id(r)),title=r.v?ruTitle(r):r.n
  const preview=r.v?'<div class="preview"><img loading="lazy" alt="" src="'+url(r.p)+'"><b>'+Math.floor(r.s/60)+':'+String(Math.floor(r.s%60)).padStart(2,'0')+'</b></div>':''
- return '<article data-i="'+i+'" class="'+(r.v?'':'app')+'"><button class="tile" title="'+esc(title)+'">'+preview+'<div class="caption">'+icon(r.n)+'<div><strong>'+esc(r.n)+'</strong><small>'+esc(r.v?r.t.replace(r.n+' ',''):r.c+' · '+r.total+' entries')+'</small></div></div></button><button aria-label="Favorite '+esc(title)+'" aria-pressed="'+fav+'" class="heart '+(fav?'on':'')+'">'+(fav?'♥':'♡')+'</button></article>'
- }).join('')||'<p>'+(section==='saved'&&!favorites.size?'Use the heart on a card to save it here.':'No results. Try another search or reset filters.')+'</p>'
+ return '<article data-i="'+i+'" class="'+(r.v?'':'app')+'"><button class="tile" title="'+esc(title)+'">'+preview+'<div class="caption">'+icon(r.n)+'<div><strong>'+esc(r.n)+'</strong><small>'+esc(r.v?ruTitle(r)+' · #'+r.id:ruLabel(r.c)+' · '+r.total+' примеров')+'</small></div></div></button><button aria-label="В избранное: '+esc(title)+'" aria-pressed="'+fav+'" class="heart '+(fav?'on':'')+'">'+(fav?'♥':'♡')+'</button></article>'
+ }).join('')||'<p>'+(section==='saved'&&!favorites.size?'Нажмите на сердечко, чтобы сохранить пример.':'Ничего не найдено. Измените запрос или сбросьте фильтры.')+'</p>'
  $('#more').hidden=results.length<=limit
  if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
   grid.querySelectorAll('.preview').forEach(el=>{
@@ -99,10 +100,10 @@ grid.onclick=e=>{
  }
  if(!r.v){browse('app',r.n);window.scrollTo(0,0);return}
  a.querySelector('video')?.remove()
- $('#detail').innerHTML='<video autoplay controls playsinline loop poster="'+url(r.p)+'" src="'+url(r.v)+'"></video><aside>'+icon(r.n)+'<button id="related">'+esc(r.n)+'</button><small>'+sections[r.k]+' · #'+esc(r.id)+' · '+r.w+' × '+r.h+'</small><h2>'+esc(r.t)+'</h2><p>'+esc(r.d)+'</p><div class="frames">'+r.frames.map(p=>'<a href="'+url(p)+'" target="_blank"><img alt="Storyboard frame" src="'+url(p)+'"></a>').join('')+'</div>'+[r.psy&&'Psychology',r.impact&&'Impacts'].map((x,i)=>x?'<strong>'+x+'</strong><p>'+esc(i?r.impact:r.psy)+'</p>':'').join('')+'<p>'+esc([r.c,...r.tags].filter(Boolean).join(' · '))+'</p><a href="'+url(r.v)+'" download>Download video ↓</a>'+(r.code?'<a href="'+url(r.code)+'" download>Swift source ↓</a>':'')+'</aside>'
+ $('#detail').innerHTML='<video autoplay controls playsinline loop poster="'+url(r.p)+'" src="'+url(r.v)+'"></video><aside>'+icon(r.n)+'<button id="related">'+esc(r.n)+'</button><small>'+sections[r.k]+' · #'+esc(r.id)+' · '+r.w+' × '+r.h+'</small><h2>'+esc(ruTitle(r))+'</h2><p>'+esc(ruSummary(r))+'</p><div id="ru-description"></div><details><summary>Оригинальное название и описание (английский)</summary><strong>'+esc(r.t)+'</strong><p>'+esc(r.d)+'</p></details><div class="frames">'+r.frames.map(p=>'<a href="'+url(p)+'" target="_blank"><img alt="Кадр раскадровки" src="'+url(p)+'"></a>').join('')+'</div>'+[r.psy&&['Психология (оригинал)',r.psy],r.impact&&['Эффект (оригинал)',r.impact]].filter(Boolean).map(([label,txt])=>'<details><summary>'+label+'</summary><p>'+esc(txt)+'</p></details>').join('')+'<p>'+esc([ruLabel(r.c),...ruTags(r)].filter(Boolean).join(' · '))+'</p><a href="'+url(r.v)+'" download>Скачать видео ↓</a>'+(r.code?'<a href="'+url(r.code)+'" download>Исходник Swift ↓</a>':'')+'</aside>'
  const docs='https://github.com/21ar/open-ui/blob/main/guides/'
  const aside=$('#detail aside')
- for(const [title,path] of [['Design guide',r.k+'/'+r.id],['App guide','apps/'+guidePaths[r.n]]]){
+ for(const [title,path] of [['Руководство по взаимодействию (оригинал)',r.k+'/'+r.id],['Руководство по приложению (оригинал)','apps/'+guidePaths[r.n]]]){
   const a=document.createElement('a')
   a.href=docs+path+'/DESIGN.md'
   a.textContent=title+' ↗'
@@ -111,13 +112,14 @@ grid.onclick=e=>{
   aside.append(a)
  }
  const copy=document.createElement('button')
- copy.textContent='Copy AI prompt'
+ copy.textContent='Скопировать промпт для ИИ'
  copy.onclick=async()=>{
-  const message='Use GitHub repo 21ar/open-ui. Read AI.md and guides/'+r.k+'/'+r.id+'/DESIGN.md. Study the recording and build an original version of '+r.t+' in my project. Use existing components, handle cancellation and reduced motion, and test keyboard and touch input.'
-  try {await navigator.clipboard.writeText(message);copy.textContent='Copied ✓'}
+  const message='Изучи референс из 21ar/open-ui: '+r.t+' (https://github.com/21ar/open-ui/blob/main/guides/'+r.k+'/'+r.id+'/DESIGN.md). Опиши начальное состояние, действие пользователя, движение, завершение и отмену. Реализуй аналогичное поведение с оригинальной графикой и компонентами моего проекта. Проверь мобильный экран, клавиатуру, прерывание анимации и режим уменьшенного движения.'
+  try {await navigator.clipboard.writeText(message);copy.textContent='Скопировано ✓'}
   catch {const box=document.createElement('textarea');box.value=message;aside.append(box);box.select()}
  }
  aside.append(copy)
+ const translate=document.createElement('button'); translate.textContent='Перевести подробное описание'; translate.onclick=async()=>{const dest=$('#ru-description'); translate.disabled=true;translate.textContent='Перевожу…';try{const source=[r.t,r.d,r.psy,r.impact].filter(Boolean).join('\n\n'); const result=await translateLocally(source);if(dest.isConnected){dest.textContent=result;dest.style.whiteSpace='pre-wrap';translate.textContent='Переведено на устройстве'}}catch(e){if(dest.isConnected){dest.textContent='Автоперевод сейчас недоступен. Оригинал можно открыть ниже и перевести функцией браузера.';translate.textContent='Повторить перевод';translate.disabled=false}}};aside.append(translate)
  $('#related').onclick=()=>{modal.close();browse('app',r.n);window.scrollTo(0,0)}
  modal.showModal();modal.scrollTop=0
 }
