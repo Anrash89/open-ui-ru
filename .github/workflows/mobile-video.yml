@@ -1,0 +1,68 @@
+name: Mobile video encoding (720p)
+on:
+  push:
+    branches: [mobile-build]
+    paths:
+      - '.github/workflows/mobile-video.yml'
+      - 'scripts/mobile_encode.py'
+      - 'RUN'
+permissions:
+  contents: read
+concurrency:
+  group: open-ui-mobile-video
+  cancel-in-progress: false
+
+jobs:
+  encode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python scripts/mobile_encode.py encode --shard ${{ matrix.shard }} --shards 16 --workers 2 --out out/mobile
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mobile-${{ matrix.shard }}
+          path: out/mobile/*.mp4
+          retention-days: 2
+          if-no-files-found: error
+          compression-level: 0
+
+  collect:
+    needs: encode
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: build
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mobile-*
+          merge-multiple: true
+          path: incoming
+      - run: |
+          command -v ffprobe >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python build/scripts/mobile_encode.py publish --site site --incoming incoming
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mobile gallery.js index.html mobile-index.json
+          git commit -m "Add all verified 720p mobile previews"
+          git push origin HEAD:gh-pages
