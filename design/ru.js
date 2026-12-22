@@ -261,7 +261,8 @@ const ruLabels = {
   "Personalization": "Персонализация",
   "Design": "Дизайн",
   "Other": "Другое",
-  "Tools": "Инструменты"
+  "Tools": "Инструменты",
+  "Magazines & Newspapers": "Журналы и газеты"
 };
 const ruLabel = x => ruLabels[x] || x || '';
 const ruTags = r => (r.tags || []).map(ruLabel);
