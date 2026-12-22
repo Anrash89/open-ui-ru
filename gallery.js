@@ -1,6 +1,31 @@
 const $=s=>document.querySelector(s), grid=$('#grid'), input=$('input'), category=$('#category'), tag=$('#tag'), order=$('#order'), modal=$('dialog')
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const url=p=>'https://raw.githubusercontent.com/21ar/open-ui/main/library/'+p.split('/').map(encodeURIComponent).join('/')
+
+// GitHub Raw can return binary files as application/octet-stream.
+// Fetch only the requested recording and give the browser a typed media Blob.
+async function loadClip(video,path,signal){
+ const rawUrl=url(path);
+ let last;
+ for(const source of [rawUrl,rawUrl.replace('raw.githubusercontent.com/21ar/open-ui/main/','media.githubusercontent.com/media/21ar/open-ui/main/')]){
+  try{
+   const response=await fetch(source,{signal,cache:'force-cache'});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   const file=await response.blob();
+   if(file.size<1024)throw Error('Пустой медиафайл');
+   if(signal?.aborted)return;
+   const type=path.toLowerCase().endsWith('.webm')?'video/webm':'video/mp4';
+   const blobURL=URL.createObjectURL(new Blob([file],{type}));
+   if(signal?.aborted||!video.isConnected){URL.revokeObjectURL(blobURL);return}
+   video.dataset.blob=blobURL; video.src=blobURL; video.load();await video.play().catch(()=>{});
+   return;
+  }catch(e){if(signal?.aborted)return;last=e}
+ }
+ throw last||Error('Не удалось загрузить видео')
+}
+function releaseClip(v){if(v?.dataset.blob){URL.revokeObjectURL(v.dataset.blob);delete v.dataset.blob}v?.removeAttribute('src');v?.load()}
+let activeClip=null,activeController=null;
+
 const sections={shots:'Взаимодействия',apps:'Приложения',appsites:'Сайты приложений',motion:'Моушн-дизайн',snippets:'Примеры кода',storyboards:'Раскадровки'}
 const themeButton=$('#theme')
 function setTheme(dark){
@@ -85,8 +110,9 @@ function render(){
  $('#more').hidden=results.length<=limit
  if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
   grid.querySelectorAll('.preview').forEach(el=>{
-   el.onmouseenter=()=>{const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.src=url(results[el.closest('article').dataset.i].v);el.prepend(v);v.play().catch(()=>v.remove())}
-   el.onmouseleave=()=>el.querySelector('video')?.remove()
+   let controller=null;
+   el.onmouseenter=()=>{const r=results[el.closest('article').dataset.i];if(!r?.v)return;const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;controller=new AbortController();el.prepend(v);loadClip(v,r.v,controller.signal).catch(()=>v.remove())}
+   el.onmouseleave=()=>{controller?.abort();const v=el.querySelector('video');if(v){releaseClip(v);v.remove()}}
   })
  }
 }
@@ -99,8 +125,8 @@ grid.onclick=e=>{
   render();return
  }
  if(!r.v){browse('app',r.n);window.scrollTo(0,0);return}
- a.querySelector('video')?.remove()
- $('#detail').innerHTML='<video autoplay muted controls playsinline loop preload="metadata" poster="'+url(r.p)+'" src="'+url(r.v)+'"></video><aside>'+icon(r.n)+'<button id="related">'+esc(r.n)+'</button><small>'+sections[r.k]+' · #'+esc(r.id)+' · '+r.w+' × '+r.h+'</small><h2>'+esc(ruTitle(r))+'</h2><p>'+esc(ruSummary(r))+'</p><div id="ru-description"></div><details><summary>Оригинальное название и описание (английский)</summary><strong>'+esc(r.t)+'</strong><p>'+esc(r.d)+'</p></details><div class="frames">'+r.frames.map(p=>'<a href="'+url(p)+'" target="_blank"><img alt="Кадр раскадровки" src="'+url(p)+'"></a>').join('')+'</div>'+[r.psy&&['Психология (оригинал)',r.psy],r.impact&&['Эффект (оригинал)',r.impact]].filter(Boolean).map(([label,txt])=>'<details><summary>'+label+'</summary><p>'+esc(txt)+'</p></details>').join('')+'<p>'+esc([ruLabel(r.c),...ruTags(r)].filter(Boolean).join(' · '))+'</p><a href="'+url(r.v)+'" download>Скачать видео ↓</a>'+(r.code?'<a href="'+url(r.code)+'" download>Исходник Swift ↓</a>':'')+'</aside>'
+ const previewVideo=a.querySelector('video');if(previewVideo){releaseClip(previewVideo);previewVideo.remove()}
+ $('#detail').innerHTML='<video autoplay muted controls playsinline loop preload="metadata" poster="'+url(r.p)+'"></video><aside>'+icon(r.n)+'<button id="related">'+esc(r.n)+'</button><small>'+sections[r.k]+' · #'+esc(r.id)+' · '+r.w+' × '+r.h+'</small><h2>'+esc(ruTitle(r))+'</h2><p>'+esc(ruSummary(r))+'</p><div id="ru-description"></div><details><summary>Оригинальное название и описание (английский)</summary><strong>'+esc(r.t)+'</strong><p>'+esc(r.d)+'</p></details><div class="frames">'+r.frames.map(p=>'<a href="'+url(p)+'" target="_blank"><img alt="Кадр раскадровки" src="'+url(p)+'"></a>').join('')+'</div>'+[r.psy&&['Психология (оригинал)',r.psy],r.impact&&['Эффект (оригинал)',r.impact]].filter(Boolean).map(([label,txt])=>'<details><summary>'+label+'</summary><p>'+esc(txt)+'</p></details>').join('')+'<p>'+esc([ruLabel(r.c),...ruTags(r)].filter(Boolean).join(' · '))+'</p><a href="'+url(r.v)+'" download>Скачать видео ↓</a>'+(r.code?'<a href="'+url(r.code)+'" download>Исходник Swift ↓</a>':'')+'</aside>'
  const docs='https://github.com/21ar/open-ui/blob/main/guides/'
  const aside=$('#detail aside')
  for(const [title,path] of [['Руководство по взаимодействию (оригинал)',r.k+'/'+r.id],['Руководство по приложению (оригинал)','apps/'+guidePaths[r.n]]]){
@@ -120,12 +146,16 @@ grid.onclick=e=>{
  }
  aside.append(copy)
  const share=document.createElement('button');share.textContent='Поделиться ссылкой';share.onclick=async()=>{const link=new URL(location.href);link.hash=new URLSearchParams({section:r.k,id:r.id}).toString();try{await navigator.clipboard.writeText(link.href);share.textContent='Ссылка скопирована ✓'}catch{const box=document.createElement('textarea');box.value=link.href;aside.append(box);box.select()}};aside.append(share)
- const player=$('#detail video');player.addEventListener('error',()=>{if(!player.dataset.fallback){player.dataset.fallback='1';player.src=player.src.replace('raw.githubusercontent.com/21ar/open-ui/main/','media.githubusercontent.com/media/21ar/open-ui/main/');player.load();player.play().catch(()=>{})}else{const note=document.createElement('p');note.textContent='Видео не загрузилось. Откройте оригинальное руководство или ссылку на видео.';aside.prepend(note)}})
+ const player=$('#detail video');activeController?.abort();activeController=new AbortController();activeClip=player;
+ const loading=document.createElement('p');loading.setAttribute('role','status');loading.textContent='Загружаем видео…';aside.prepend(loading);
+ player.addEventListener('loadeddata',()=>{loading.textContent='';loading.remove()});
+ player.addEventListener('error',()=>{if(player.src&&player.isConnected)loading.textContent='Не удалось воспроизвести видео. Откройте оригинал по ссылке ниже.'});
+ loadClip(player,r.v,activeController.signal).catch(()=>{if(player.isConnected)loading.textContent='Видео недоступно. Проверьте соединение или откройте оригинал.'})
  const translate=document.createElement('button'); translate.textContent='Перевести подробное описание'; translate.onclick=async()=>{const dest=$('#ru-description'); translate.disabled=true;translate.textContent='Перевожу…';try{const source=[r.t,r.d,r.psy,r.impact].filter(Boolean).join('\n\n'); const result=await translateLocally(source);if(dest.isConnected){dest.textContent=result;dest.style.whiteSpace='pre-wrap';translate.textContent='Переведено на устройстве'}}catch(e){if(dest.isConnected){dest.textContent='Автоперевод сейчас недоступен. Оригинал можно открыть ниже и перевести функцией браузера.';translate.textContent='Повторить перевод';translate.disabled=false}}};aside.append(translate)
  $('#related').onclick=()=>{modal.close();browse('app',r.n);window.scrollTo(0,0)}
  modal.showModal();modal.scrollTop=0
 }
-modal.onclose=()=>$('#detail').replaceChildren()
+modal.onclose=()=>{activeController?.abort();if(activeClip)releaseClip(activeClip);activeClip=null;$('#detail').replaceChildren()}
 $('#close').onclick=()=>modal.close()
 $('nav').onclick=e=>{if(e.target.dataset.section)browse(e.target.dataset.section)}
 $('#home').onclick=()=>browse('shots')
