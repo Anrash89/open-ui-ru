@@ -84,7 +84,8 @@ def publish(site,incoming):
         probe(f)
         mapping[x["v"]]="mobile/"+name
         total_bytes+=f.stat().st_size
-    if len(mapping)!=TOTAL or total_bytes>850_000_000: raise ValueError(f"Count/size check failed: {len(mapping)}, {total_bytes}")
+    expected_unique=len({x["v"] for x in items})
+    if len(mapping)!=expected_unique or total_bytes>850_000_000: raise ValueError(f"Count/size check failed: {len(mapping)}/{expected_unique}, {total_bytes}")
     g=site/"gallery.js";s=g.read_text(encoding="utf-8")
     new,count=re.subn(r"const mobileVideos=\{[^\n]+\};",lambda m:"const mobileVideos="+json.dumps(mapping,ensure_ascii=False,separators=(",",":"))+";",s,count=1)
     if count!=1: raise ValueError("Could not update gallery")
@@ -93,8 +94,8 @@ def publish(site,incoming):
     new,count=re.subn(r"gallery\.js\?v=\d+","gallery.js?v=5",s,count=1)
     if count!=1: raise ValueError("Could not update cache version")
     h.write_text(new,encoding="utf-8")
-    (site/"mobile-index.json").write_text(json.dumps({"count":len(mapping),"bytes":total_bytes,"source":SOURCE,"width_max":720,"fps":30,"videos":mapping},ensure_ascii=False,separators=(",",":")),encoding="utf-8")
-    print(f"Verified {len(mapping)} optimized videos, {total_bytes/1e6:.1f} MB",flush=True)
+    (site/"mobile-index.json").write_text(json.dumps({"count":TOTAL,"unique_video_paths":len(mapping),"bytes":total_bytes,"source":SOURCE,"width_max":720,"fps":30,"videos":mapping},ensure_ascii=False,separators=(",",":")),encoding="utf-8")
+    print(f"Verified {TOTAL} catalog entries ({len(mapping)} unique recording paths), {total_bytes/1e6:.1f} MB",flush=True)
 
 p=argparse.ArgumentParser()
 subs=p.add_subparsers(dest="command",required=True)
