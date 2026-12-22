@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open UI RU · 500+ приложений</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f6f6f8;--paper:white;--ink:#1d1d1f;--sub:#65656d;--line:#dfdfe5;--blue:#0667d8}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101012;--paper:#202023;--line:#353538;--ink:#fafafa;--sub:#b6b6bf;--blue:#65adff}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif}
+button,input,select,a{font:inherit;color:inherit;border:0;background:none}
+button,select{cursor:pointer}button:hover,a,#reset{color:var(--blue)}
+.wrap{width:min(1376px,92%);margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header .wrap,nav,.heading,section,.controls,.caption,#home,label,#logos{display:flex;align-items:center}
+header .wrap,.heading,section{justify-content:space-between;gap:14px}
+header .wrap{min-height:72px}
+#home{font-size:22px;font-weight:700;letter-spacing:-1px;gap:11px;padding:0;white-space:nowrap}
+i{position:relative;width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#56d7ff,#146cff 58%,#452adb)}
+i:before,i:after{content:"";position:absolute;border-radius:5px;border:1px solid white;background:#ffffff55;width:14px;height:14px;transform:rotate(-22deg);top:7px;left:12px}
+i:after{left:5px;top:12px}
+nav{gap:4px;overflow:auto}nav button{white-space:nowrap;font-size:14px;font-weight:500;padding:10px 15px;border-radius:24px}
+.active{background:var(--ink);color:var(--paper)}
+#saved{font-size:28px}.heading{margin:42px 0 26px}h1{font-size:clamp(36px,4vw,54px);letter-spacing:-.055em;margin:0}
+label,select{border-radius:14px;background:var(--paper);border:1px solid var(--line);padding:12px 14px}
+label{gap:9px;color:var(--sub);width:min(350px,100%)}input{width:100%;color:var(--ink);outline:none}label:focus-within{outline:2px solid var(--blue)}
+#logos{gap:10px;overflow:auto;padding:4px 1px 15px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#logos button{width:84px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;padding:3px}
+.icon{display:grid;place-items:center;object-fit:contain;border-radius:22%;background:white;color:#273550;box-shadow:0 1px 5px #0001,0 0 0 1px #87878722;width:35px;height:35px;flex:none}
+#logos .icon{margin:0 auto 10px;width:55px;height:55px;font-size:24px}
+#logos .chosen .icon{outline:2px solid var(--blue);outline-offset:3px}
+section{margin:23px 0 18px}.controls{gap:9px;font-size:14px;flex-wrap:wrap}select{padding:9px 10px;max-width:180px;border-radius:11px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:26px 20px;margin-bottom:40px}
+article{min-width:0;position:relative}
+.tile{width:100%;padding:0;text-align:left}
+.preview{position:relative;background:var(--paper);aspect-ratio:1;overflow:hidden;border-radius:21px;box-shadow:0 2px 8px #00000008;border:1px solid #80808022}
+.preview>img,.preview video{width:100%;height:100%;object-fit:contain;display:block;transition:transform .25s}
+.preview video{position:absolute;inset:0}
+.preview b,.heart,#close{position:absolute;border-radius:22px;background:#18181acf;color:white;font-size:12px;bottom:12px;right:12px;padding:5px 9px}
+.heart,#close{top:12px;bottom:auto;width:34px;height:34px;font-size:23px;line-height:1;padding:0}
+.heart.on,#saved.on{color:#ff4264}.caption{gap:11px;padding:14px 3px 0}.caption div{min-width:0}
+small,.caption strong{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}small{margin-top:5px;color:var(--sub);font-size:13px}
+.app .caption{padding:22px;background:var(--paper);border-radius:20px;padding-right:50px}.app .icon{width:54px;height:54px}
+#more{margin:0 auto 50px;background:#086fea;color:white;padding:13px 25px;border-radius:25px}#more:not([hidden]){display:block}
+dialog{background:var(--paper);border:0;border-radius:24px;width:min(1050px,95%);color:var(--ink);padding:0}dialog::backdrop{background:#10111799;backdrop-filter:blur(10px)}
+#detail{display:grid;grid-template-columns:55% 45%}video{width:100%;max-height:75vh;background:#111;align-self:center}
+aside{padding:44px 32px;line-height:1.55;max-height:78vh;overflow:auto}h2{line-height:1.15;letter-spacing:-.04em;font-size:29px}
+aside a,aside button{display:inline-block;margin:5px 8px 5px 0;color:var(--blue);padding:0}
+.frames{display:flex;gap:7px;overflow:auto}.frames img{height:185px}
+@media(max-width:850px){header .wrap{flex-wrap:wrap;padding:14px 0 6px}nav{order:3;width:100%}.heading,section{align-items:flex-start;flex-direction:column}.heading{margin:24px 0 16px}select{max-width:44vw}#detail{display:block}aside{padding:20px;max-height:none}#detail video{max-height:50vh}#close{z-index:1}#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.app .caption{display:block;padding:12px}.app .icon{margin-bottom:12px;width:40px;height:40px}.caption{font-size:14px;gap:7px}.caption .icon{width:30px;height:30px}}
+
+.actions,#theme{display:flex;align-items:center;gap:8px}
+#theme{justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--bg)}
+#theme[aria-pressed=true]{color:#ffdc76}
+.icon.inverse{background:#22242a}
+.icon.initials{background:#e0edff;color:#144e91;font-weight:600;font-size:14px}
+#logos .initials{font-size:18px}
+img.icon{overflow:hidden}
+
+:root{--bg:#f4f3ef;--paper:#fff;--ink:#191a19;--sub:#666a65;--line:#ddded6;--blue:#226b51}
+:root[data-theme="dark"]{--bg:#171918;--paper:#222524;--ink:#f4f5ef;--sub:#b9c3bc;--line:#3a403c;--blue:#9bd2ae}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header .wrap{min-height:76px}#home{letter-spacing:-.06em}#home i{background:var(--blue)}nav button{font-weight:550}nav button.active{background:var(--ink);color:var(--paper)}.brand-note{padding:10px 0 0;font-size:12px;color:var(--sub)}
+.hero{padding:36px 0 26px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px}.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:650;color:var(--blue);margin:0 0 12px}.hero h2{font-size:clamp(38px,6vw,82px);letter-spacing:-.075em;margin:0;line-height:.98;font-weight:690}.hero p:not(.eyebrow){max-width:660px;color:var(--sub);line-height:1.55;margin:15px 0 0}.hero-metrics{display:flex;gap:22px;align-items:end}.metric{border-left:1px solid var(--line);padding-left:12px;white-space:nowrap}.metric b{font-size:30px;font-weight:640;letter-spacing:-.055em;display:block}.metric span{font-size:12px;color:var(--sub)}
+.heading{margin:27px 0 20px}.heading h1{font-size:clamp(25px,3vw,40px);letter-spacing:-.05em}.preview{border-radius:16px;background:var(--paper)}.preview:hover{box-shadow:0 6px 24px #121e1514}.playhint{position:absolute;display:grid;place-items:center;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;background:#151715a8;backdrop-filter:blur(8px);color:white;height:44px;width:44px;font-size:16px;padding-left:3px;pointer-events:none;transition:opacity .15s}.preview:has(video) .playhint{opacity:0}
+.caption small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}.caption strong{font-weight:650}.controls select{max-width:220px}.heart:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:3px}#more{background:var(--blue)}dialog{box-shadow:0 20px 70px #0005}aside button:not(#related){padding:9px 13px;border:1px solid var(--line);border-radius:9px;font-size:14px}aside details{font-size:13px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:10px 0}aside summary{cursor:pointer;color:var(--sub)}.loading{padding:50px 0;color:var(--sub)}footer{border-top:1px solid var(--line);color:var(--sub);font-size:13px;padding:20px 0 35px}
+@media(max-width:850px){.hero{grid-template-columns:1fr;padding:26px 0 22px;gap:18px}.hero h2{font-size:clamp(40px,10vw,64px)}.hero-metrics{gap:16px}.metric b{font-size:24px}#grid{gap:18px 10px}.preview{border-radius:12px}.playhint{width:36px;height:36px;font-size:13px}.caption{padding:9px 0 0}.caption small{font-size:11px}.controls select{max-width:44vw}.hero p:not(.eyebrow){font-size:14px}.heading{margin:22px 0}.heart{width:29px;height:29px;top:7px;right:7px;font-size:20px}.preview b{bottom:7px;right:7px}.caption .icon{width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head>
+<body>
+<header><div class="wrap"><button id="home"><i></i>Open UI RU</button><nav></nav><div class="actions"><button id="theme" aria-label="Тёмная тема" aria-pressed="false" title="Тёмная тема"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button><button id="saved" aria-label="Избранное" title="Избранное">♡</button></div></div></header>
+<main class="wrap"><div class="hero"><div><p class="eyebrow">Библиотека интерфейсов / Open UI RU</p><h2>Интерфейсы<br>в движении.</h2><p>Найдите нужный эффект, посмотрите его в действии и скопируйте промпт для реализации в своём проекте. Наведите на карточку для предпросмотра или нажмите, чтобы открыть видео.</p></div><div class="hero-metrics"><div class="metric"><b id="metric-v">—</b><span>видеопримеры</span></div><div class="metric"><b id="metric-a">—</b><span>приложения</span></div></div></div>
+<div class="heading"><h1>Взаимодействия</h1><label><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M13 13l5 5"/></svg><input type="search" placeholder="Поиск приложений, тегов и названий" aria-label="Поиск"></label></div>
+<div id="logos"></div>
+<section><strong id="count" aria-live="polite"></strong><div class="controls"><select id="category" aria-label="Категория"></select><select id="tag" aria-label="Взаимодействие"></select><select id="order" aria-label="Сортировка"></select><button id="reset">Сбросить</button></div></section>
+<div id="grid"><p class="loading">Загружаем каталог взаимодействий…</p></div><button id="more">Показать ещё</button><footer style="padding:24px 0;color:inherit;font-size:13px">Русская навигация и теги · <a href="https://github.com/21ar/open-ui" target="_blank" rel="noopener">Оригинальный проект 21ar/open-ui</a></footer></main>
+<dialog><button id="close" aria-label="Закрыть">×</button><div id="detail"></div></dialog>
+<script>// Локализация интерфейса. Названия брендов, идентификаторы и материалы источника сохранены.
+const ruLabels = {
+  "3D": "3D",
+  "AI": "ИИ",
+  "Advertising": "Реклама",
+  "App": "Приложение",
+  "Apparel": "Одежда",
+  "Apple": "Apple",
+  "Art & Design": "Искусство и дизайн",
+  "Assistant": "Помощник",
+  "Avatar": "Аватар",
+  "Badge": "Значок",
+  "Bag": "Сумка",
+  "Billboard": "Билборд",
+  "Black": "Чёрный",
+  "Blue": "Синий",
+  "Blur": "Размытие",
+  "Bold": "Жирный шрифт",
+  "Book": "Книга",
+  "Bookmark": "Закладка",
+  "Bottle": "Бутылка",
+  "Bottom Sheet": "Нижняя панель",
+  "Bounce": "Отскок",
+  "Box": "Коробка",
+  "Brand Guidelines": "Руководство по бренду",
+  "Brand Identity": "Айдентика бренда",
+  "Brand Strategy": "Стратегия бренда",
+  "Bronze": "Бронзовый",
+  "Brown": "Коричневый",
+  "Business Card": "Визитка",
+  "Button": "Кнопка",
+  "Calendar": "Календарь",
+  "Card": "Карточка",
+  "Card Stack": "Стопка карточек",
+  "Carousel": "Карусель",
+  "Cartoon": "Мультфильм",
+  "Charity": "Благотворительность",
+  "Chat": "Чат",
+  "Checkmark": "Галочка",
+  "Children": "Дети",
+  "Cleaning": "Уборка",
+  "Climate & Sustainability": "Климат и устойчивость",
+  "Climate Change": "Изменение климата",
+  "Coated Paper": "Мелованная бумага",
+  "Color": "Цвет",
+  "Colourful": "Разноцветный",
+  "Community": "Сообщество",
+  "Condensed": "Узкий шрифт",
+  "Confetti": "Конфетти",
+  "Consumer Brands": "Потребительские бренды",
+  "Copper": "Медный",
+  "Cotton": "Хлопок",
+  "Counter": "Счётчик",
+  "Cream": "Кремовый",
+  "Custom Typeface": "Авторский шрифт",
+  "Delete": "Удаление",
+  "Die Cut": "Высечка",
+  "Digital": "Цифровой дизайн",
+  "Digital Experiences": "Цифровые интерфейсы",
+  "Drag": "Перетаскивание",
+  "Draw": "Рисование",
+  "Easter Egg": "Пасхалка",
+  "Edgy": "Дерзкий стиль",
+  "Editorial": "Редакционный дизайн",
+  "Elegant": "Элегантный стиль",
+  "Empty State": "Пустое состояние",
+  "Envelope": "Конверт",
+  "Error State": "Ошибка",
+  "Exhibition": "Выставка",
+  "Experimental": "Эксперимент",
+  "Extended": "Широкий шрифт",
+  "Fade": "Плавное появление",
+  "Fashion": "Мода",
+  "Featured": "Избранное редакцией",
+  "Finance": "Финансы",
+  "Flick": "Быстрый жест",
+  "Flip": "Переворот",
+  "Foil": "Фольга",
+  "Folder": "Папка",
+  "Food": "Еда",
+  "Gallery": "Галерея",
+  "Gamification": "Геймификация",
+  "Geometric": "Геометрия",
+  "Get Started": "Начало работы",
+  "Glass": "Стекло",
+  "Glow": "Свечение",
+  "Goal": "Цель",
+  "Gold": "Золотой",
+  "Google": "Google",
+  "Gradient": "Градиент",
+  "Graph": "График",
+  "Green": "Зелёный",
+  "Grey": "Серый",
+  "Grow": "Увеличение",
+  "Gyroscope": "Гироскоп",
+  "Handdrawn": "Ручная графика",
+  "Health": "Здоровье",
+  "Hold": "Удержание",
+  "Hotel": "Отель",
+  "Icon": "Иконка",
+  "Icons": "Иконки",
+  "Identity": "Фирменный стиль",
+  "Idle Animation": "Фоновая анимация",
+  "Illustration": "Иллюстрация",
+  "Input": "Ввод",
+  "Interior Design": "Дизайн интерьера",
+  "Intro": "Вступление",
+  "Invite": "Приглашение",
+  "Italic": "Курсив",
+  "Law": "Право",
+  "Leaflet": "Листовка",
+  "Letterhead": "Фирменный бланк",
+  "Linework": "Линейная графика",
+  "Liquid": "Жидкость",
+  "Liquid Glass": "Жидкое стекло",
+  "Loading": "Загрузка",
+  "Logo": "Логотип",
+  "Long Press": "Долгое нажатие",
+  "Manufacturing": "Производство",
+  "Manufacturing & Industrials": "Промышленность",
+  "Map": "Карта",
+  "Mascot": "Маскот",
+  "Maximalist": "Максимализм",
+  "Menu": "Меню",
+  "Metal": "Металл",
+  "Minimalist": "Минимализм",
+  "Modal": "Модальное окно",
+  "Modular": "Модульность",
+  "Monospace": "Моноширинный шрифт",
+  "Morph": "Трансформация",
+  "Motion": "Анимация",
+  "Motion Graphics & Film": "Моушн-дизайн и кино",
+  "Navigation Bar": "Панель навигации",
+  "New": "Новинка",
+  "Notification": "Уведомление",
+  "Off White": "Молочный цвет",
+  "Onboarding": "Знакомство с приложением",
+  "Orange": "Оранжевый",
+  "Orbit": "Движение по орбите",
+  "Packaging": "Упаковка",
+  "Pan": "Панорамирование",
+  "Parallax": "Параллакс",
+  "Particles": "Частицы",
+  "Pattern": "Узор",
+  "Permissions": "Разрешения",
+  "Pet": "Питомец",
+  "Picker": "Элемент выбора",
+  "Pinch": "Жест двумя пальцами",
+  "Pink": "Розовый",
+  "Plastic": "Пластик",
+  "Player": "Плеер",
+  "Playful": "Игровой стиль",
+  "Poster": "Плакат",
+  "Pricing": "Тарифы",
+  "Print": "Печать",
+  "Production": "Производство",
+  "Productivity": "Продуктивность",
+  "Progress": "Прогресс",
+  "Property": "Недвижимость",
+  "Pull": "Потягивание",
+  "Pulse": "Пульсация",
+  "Purple": "Фиолетовый",
+  "Quick Actions": "Быстрые действия",
+  "Reaction": "Реакция",
+  "Recap": "Итоги",
+  "Red": "Красный",
+  "Repetition": "Повторение",
+  "Retail": "Розничная торговля",
+  "Reveal": "Раскрытие",
+  "Reward": "Награда",
+  "Rounded": "Скругление",
+  "Sans Serif": "Шрифт без засечек",
+  "Science": "Наука",
+  "Script": "Рукописный шрифт",
+  "Scroll": "Прокрутка",
+  "Scrub": "Перемотка жестом",
+  "Search": "Поиск",
+  "Segmented Control": "Переключатель сегментов",
+  "Sequence": "Последовательность",
+  "Serif": "Шрифт с засечками",
+  "Setup": "Настройка",
+  "Shapes": "Фигуры",
+  "Shared Element": "Общий элемент перехода",
+  "Shimmer": "Мерцание",
+  "Show/Hide": "Показ и скрытие",
+  "Showcase": "Демонстрация",
+  "Shrink": "Уменьшение",
+  "Sign": "Указатель",
+  "Silver": "Серебряный",
+  "Skeuomorphic": "Скевоморфизм",
+  "Slide": "Скольжение",
+  "Slider": "Ползунок",
+  "Social Media": "Социальные сети",
+  "Sound": "Звук",
+  "Spin": "Вращение",
+  "Splash": "Заставка",
+  "Sport": "Спорт",
+  "Spring Physics": "Пружинная физика",
+  "Squared": "Квадратная форма",
+  "Stagger": "Поочерёдная анимация",
+  "Stats": "Статистика",
+  "Sticker": "Стикер",
+  "Story": "История",
+  "Streak": "Серия достижений",
+  "Success State": "Успешное действие",
+  "Swipe": "Свайп",
+  "Tabs": "Вкладки",
+  "Tagline": "Слоган",
+  "Tap": "Нажатие",
+  "Technology": "Технологии",
+  "Text": "Текст",
+  "Textured Paper": "Текстурная бумага",
+  "Theme": "Тема оформления",
+  "Ticker": "Бегущие цифры",
+  "Timer": "Таймер",
+  "Toast": "Всплывающее сообщение",
+  "Tooltip": "Подсказка",
+  "Transport": "Транспорт",
+  "Travel": "Путешествия",
+  "Typefaces": "Гарнитуры",
+  "Typing": "Набор текста",
+  "Uncoated Paper": "Немелованная бумага",
+  "Utilities": "Утилиты",
+  "Vehicle": "Транспортное средство",
+  "Verbal Identity": "Голос бренда",
+  "Video": "Видео",
+  "Vintage": "Винтаж",
+  "Voice": "Голос",
+  "Wall": "Стена",
+  "Weather": "Погода",
+  "Website": "Сайт",
+  "White": "Белый",
+  "Widget": "Виджет",
+  "Wiggle": "Покачивание",
+  "Wood": "Дерево",
+  "Wordmark": "Текстовый логотип",
+  "Workout": "Тренировка",
+  "Yellow": "Жёлтый",
+  "Zoom": "Масштабирование",
+  "Health & Fitness": "Здоровье и фитнес",
+  "Food & Drink": "Еда и напитки",
+  "Shopping": "Покупки",
+  "Business": "Бизнес",
+  "Education": "Образование",
+  "Entertainment": "Развлечения",
+  "Games": "Игры",
+  "Graphics & Design": "Графика и дизайн",
+  "Lifestyle": "Образ жизни",
+  "Music": "Музыка",
+  "News": "Новости",
+  "Photo & Video": "Фото и видео",
+  "Reference": "Справочники",
+  "Social Networking": "Социальные сети",
+  "Sports": "Спорт",
+  "Navigation": "Навигация",
+  "Medical": "Медицина",
+  "Developer Tools": "Инструменты разработчика",
+  "Books": "Книги",
+  "Travel & Local": "Путешествия",
+  "Communication": "Общение",
+  "Personalization": "Персонализация",
+  "Design": "Дизайн",
+  "Other": "Другое",
+  "Tools": "Инструменты",
+  "Magazines & Newspapers": "Журналы и газеты"
+};
+const ruLabel = x => ruLabels[x] || x || '';
+const ruTags = r => (r.tags || []).map(ruLabel);
+const ruTitle = r => r.v ? (ruTags(r).slice(0,4).join(' · ') || 'Пример взаимодействия') : r.n;
+const ruSummary = r => 'Приложение: '+r.n+'. '+(r.c ? 'Категория: '+ruLabel(r.c)+'. ' : '')+
+ (r.tags?.length ? 'По тегам источника: '+ruTags(r).join(', ')+'.' : 'Подробности доступны в оригинале.');
+async function translateLocally(text) {
+ if (!text) return '';
+ if (!('Translator' in self)) throw Error('В этом браузере нет встроенного переводчика.');
+ const opts={sourceLanguage:'en',targetLanguage:'ru'};
+ if (await Translator.availability(opts)==='unavailable') throw Error('Языковая модель недоступна.');
+ const translator=await Translator.create(opts);
+ try {return await translator.translate(text)} finally {translator.destroy?.()}
+}
+</script><script>const defs={}; async function loadCatalog(){
+try {
+ const response=await fetch('https://raw.githubusercontent.com/Anrash89/open-ui-ru/main/design/catalog.js',{cache:'force-cache'}); if(!response.ok)throw Error('HTTP '+response.status);
+ const raw=await response.text();
+ for(const line of raw.split(/\r?\n/)){const m=line.match(/^const (featured|catalog|icons|guidePaths)\s*=\s*(.+?);?$/);if(m)defs[m[1]]=JSON.parse(m[2].replace(/;$/,''))}
+ if(!Array.isArray(defs.catalog)||!defs.catalog.length)throw Error('Нет записей');
+ window.catalog=defs.catalog;window.featured=defs.featured||[];window.icons=defs.icons||{};window.guidePaths=defs.guidePaths||{};
+ document.querySelector('#metric-v').textContent=catalog.filter(x=>x.v).length.toLocaleString('ru-RU');document.querySelector('#metric-a').textContent=catalog.filter(x=>x.k==='apps').length.toLocaleString('ru-RU');
+ const script=document.createElement('script'); script.src='gallery.js';script.onerror=()=>{document.querySelector('#grid').textContent='Не удалось загрузить интерфейс. Обновите страницу.'};document.body.appendChild(script);
+ } catch(e){document.querySelector('#grid').innerHTML='<div class="loading">Не удалось загрузить каталог. <button id="retry">Повторить</button> · <a href="https://github.com/21ar/open-ui">Перейти к оригиналу</a></div>';document.querySelector('#retry').onclick=loadCatalog;}
+}
+loadCatalog();</script></body></html>
